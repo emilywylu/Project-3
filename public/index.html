@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Melt the ice</title>
+<style>
+  :root {
+    --ink: #5d7185;
+    --paper: #ffffff;
+    --on-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) { :root { --paper: #ffffff; } } /* wireframe is light-only */
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: ui-monospace, "SF Mono", "Space Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  #app {
+    min-height: 100%;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 24px;
+    max-width: 480px; margin: 0 auto;
+  }
+  .prompt { line-height: 1.5; max-width: 28ch; }
+  .options { display: flex; flex-direction: column; gap: 22px; }
+  .option {
+    all: unset; box-sizing: border-box; cursor: pointer;
+    display: flex; flex-direction: column; gap: 14px;
+    border: 1.5px solid var(--ink);
+    padding: 18px 16px;
+    min-height: 76px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .option:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .option.mine { border-width: 4px; padding: 15.5px 13.5px; }
+  .option.winner { background: var(--ink); color: var(--on-ink); }
+  .option.winner .sq { background: var(--on-ink); }
+  .option[disabled] { cursor: default; }
+  .squares { display: flex; flex-wrap: wrap; gap: 6px; min-height: 14px; }
+  .sq { width: 14px; height: 14px; background: var(--ink); }
+  .timer { text-align: center; font-size: 28px; margin-top: 44px; min-height: 40px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const app = document.getElementById("app");
+  let state = null;
+  let myVote = null;
+
+  socket.on("state", (s) => {
+    if (s.phase === "waiting" || s.phase === "done") myVote = null;
+    if (state && s.round !== state.round) myVote = null;
+    state = s;
+    render();
+  });
+  socket.on("myVote", (id) => { myVote = id; render(); });
+
+  function vote(id) {
+    if (state.phase === "voting") socket.emit("vote", id);
+  }
+
+  function render() {
+    if (!state) return;
+    const { phase, prompt, options, counts, secondsLeft, winnerId } = state;
+
+    // prompt-only screens (before voting, or at the end)
+    if (phase === "waiting" || phase === "done") {
+      app.innerHTML = `<p class="prompt">${prompt}</p>`;
+      return;
+    }
+
+    // voting + result screens: rebuild list
+    app.innerHTML = `
+      <div class="options">
+        ${options.map((o) => `
+          <button class="option ${o.id === winnerId ? "winner" : ""} ${o.id === myVote && phase === "voting" ? "mine" : ""}"
+                  data-id="${o.id}" ${phase !== "voting" ? "disabled" : ""}>
+            <span>${o.label}</span>
+            <span class="squares">${'<i class="sq"></i>'.repeat(counts[o.id] || 0)}</span>
+          </button>`).join("")}
+      </div>
+      <div class="timer">${phase === "voting" ? secondsLeft : ""}</div>`;
+
+    app.querySelectorAll(".option").forEach((b) =>
+      b.addEventListener("click", () => vote(b.dataset.id)));
+  }
+</script>
+</body>
+</html>
