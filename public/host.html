@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host controls</title>
 <style>
-  body { font-family: ui-monospace, Menlo, Consolas, monospace; color: #5d7185; padding: 24px; max-width: 480px; margin: 0 auto; }
-  button { font: inherit; color: #5d7185; background: #fff; border: 1.5px solid #5d7185; padding: 14px 18px; margin: 0 8px 8px 0; cursor: pointer; }
-  button:focus-visible { outline: 3px solid #5d7185; outline-offset: 2px; }
+  body { font-family: ui-monospace, Menlo, Consolas, monospace; background: #5d7185; color: #fff; padding: 24px; max-width: 480px; margin: 0 auto; }
+  button { font: inherit; color: #fff; background: #5d7185; border: 1.5px solid #fff; padding: 14px 18px; margin: 0 8px 8px 0; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   #status { margin: 20px 0; line-height: 1.6; }
 </style>
 </head>
@@ -28,6 +28,7 @@
   socket.on("state", (s) => {
     const votes = s.options.map((o) => `${o.label}: ${s.counts[o.id]}`).join("<br>");
     status.innerHTML = `Phase: <b>${s.phase}</b> &middot; Round ${s.round + 1}` +
+      (s.phase === "waiting" ? ` &middot; ${s.readyCount} ready` : "") +
       (s.phase === "voting" ? ` &middot; ${s.secondsLeft}s left` : "") +
       (s.winnerId ? `<br>Winner: <b>${s.winnerId}</b>` : "") +
       `<br><br>${votes}`;
