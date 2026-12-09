@@ -4,19 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host controls</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne+Mono&display=swap" rel="stylesheet">
 <style>
-  body { font-family: ui-monospace, Menlo, Consolas, monospace; background: #5d7185; color: #fff; padding: 24px; max-width: 480px; margin: 0 auto; }
-  button { font: inherit; color: #fff; background: #5d7185; border: 1.5px solid #fff; padding: 14px 18px; margin: 0 8px 8px 0; cursor: pointer; }
+  body {
+    background: linear-gradient(90deg,#4d7185,#345060, #4d7185);
+    font-family: "Syne Mono", monospace;
+    color: #fff;
+    padding: 24px;
+    max-width: 480px;
+    margin: 0 auto; }
+  button {
+    font: inherit;
+    color: #fff;
+    background: none;
+    border: 1.5px solid #fff;
+    padding: 14px 18px;
+    margin: 0 8px 8px 0;
+    cursor: pointer; }
   button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   #status { margin: 20px 0; line-height: 1.6; }
 </style>
 </head>
 <body>
-<h1 style="font-size:16px">Host controls</h1>
+<h1 style="font-size:16px">HOST CONTROLS</h1>
 <div>
-  <button id="start">Start voting</button>
-  <button id="next">Next round</button>
-  <button id="reset">Reset</button>
+  <button id="start">START TIMER</button>
+</div>
+<div>
+  <button id="next">NEXT ROUND</button>
+</div>
+<div>
+  <button id="reset">RESET</button>
 </div>
 <div id="status"></div>
 <script src="/socket.io/socket.io.js"></script>

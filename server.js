@@ -7,13 +7,15 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.use(express.static("public"));
+app.use("/vendor/tone", express.static("node_modules/tone/build"));
 
-// ---------- CONTENT (edit these) ----------
+
+// ---------- CONTENT ----------
 const VOTE_SECONDS = Number(process.env.VOTE_SECONDS) || 20;
 
 const rounds = [
   {
-    prompt: "VOTE ON A METHOD FOR THE PERFORMER TO MELT THE ICE.",
+    prompt: "VOTE ON A METHOD TO MELT THE ICE.",
     options: [
       { id: "grater",      label: "SCRAPE WITH A GRATER" },
       { id: "screwdriver", label: "JAB WITH A SCREWDRIVER" },
@@ -21,14 +23,14 @@ const rounds = [
     ],
   },
   {
-    prompt: "VOTE AGAIN TO MELT THE GLACIER.",
+    prompt: "VOTE AGAIN.",
     options: [
       { id: "hotwater", label: "POUR HOT WATER" },
       { id: "lighter",  label: "HEAT IT WITH A LIGHTER" },
     ],
   },
   {
-    prompt: "VOTE ONE LAST TIME TO MELT THE GLACIER.", // placeholder wording, change as you like
+    prompt: "VOTE ONE LAST TIME.", //
     options: [
       { id: "heatgun", label: "USE A HEAT GUN" },     // only one choice in the final round
     ],
@@ -37,10 +39,10 @@ const rounds = [
 
 // The end-credits text on the final page. One entry per line; "" makes a blank line.
 const FINAL_LINES = [
-  "IF", "GIVEN", "THE", "OPPORTUNITY", "",
-  "WOULD", "YOU", "WANT", "TO", "BE", "THE", "EARTH'S", "FINAL", "WITNESS", "",
-  "TO", "WATCH", "THE", "WORLD'S", "LAST", "PIECE", "OF", "ICE", "",
-  "DISAPPEAR?",
+  "IF", "IT", "WERE", "YOURS", "TO", "CHOOSE", "",
+  "WOULD", "YOU", "BE", "THE", "LAST", "EYE", "",
+  "ON", "THE", "EARTH'S", "FINAL", "REMNANT", "OF", "ICE", "",
+  "AS", "IT", "VANISHES?",
 ];
 
 // ---------- STATE ----------
@@ -146,7 +148,7 @@ io.on("connection", (socket) => {
     if (ready.has(socket.id)) ready.delete(socket.id);
     else ready.add(socket.id);
     socket.emit("myReady", ready.has(socket.id));
-    if (ready.has(socket.id)) io.emit("blip", { type: "ready" }); // sound only when tapping ready, not when undoing
+    if (ready.has(socket.id)) io.emit("blip", { type: "ready", senderId: socket.id }); // sound only when tapping ready, not when undoing
     broadcast();
   });
 
@@ -159,7 +161,7 @@ io.on("connection", (socket) => {
     choices.set(socket.id, optionId);
     lastVoted[optionId] = ++voteSeq;
     socket.emit("myVote", optionId);
-    io.emit("blip", { type: "vote", optionId }); // fires for new votes and for switched votes
+    io.emit("blip", { type: "vote", optionId, senderId: socket.id }); // fires for new votes and for switched votes
     broadcast();
   });
 
