@@ -41,7 +41,7 @@ const rounds = [
 const FINAL_LINES = [
   "IF", "IT", "WERE", "YOURS", "TO", "CHOOSE", "",
   "WOULD", "YOU", "BE", "THE", "LAST", "EYE", "",
-  "ON", "THE", "EARTH'S", "FINAL", "REMNANT", "OF", "ICE", "",
+  "ON", "THE", "WORLD'S", "FINAL", "REMNANT", "OF", "ICE", "",
   "AS", "IT", "VANISHES?",
 ];
 
