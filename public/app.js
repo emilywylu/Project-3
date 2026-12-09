@@ -39,7 +39,9 @@ console.error(err);
 }
 
 // Unlock audio on the user's first tap so mobile browsers allow playback
-window.addEventListener("pointerdown", unlockAudio, { once: true });
+window.addEventListener("pointerdown", () => {
+  if (!soundOn) unlockAudio();
+});
 
 function blip(payload ={}) {
 if (!soundOn || !synth) return;
